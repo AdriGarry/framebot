@@ -149,27 +149,26 @@ app.service('UIService', [
       );
     };
 
-    navigator.geolocation.watchPosition(
-      function (position) {
-        // console.log('Geolocation acquired', position);
-        $rootScope.position = JSON.stringify({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude
-        });
-      },
-      function (error) {
-        if (error.code == error.PERMISSION_DENIED) {
-          console.log('Geolocation not acquired!');
-          // accept anyway if browser not compatible?
-          setTimeout(function () {
-            if (navigator.geolocation) {
-              console.log('Geolocation retrying...');
-              navigator.geolocation.getCurrentPosition(maPosition);
-            }
-          }, 2000);
-        }
+    function onPositionAcquired(position) {
+      // console.log('Geolocation acquired', position);
+      $rootScope.position = JSON.stringify({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      });
+    }
+
+    navigator.geolocation.watchPosition(onPositionAcquired, function (error) {
+      if (error.code == error.PERMISSION_DENIED) {
+        console.log('Geolocation not acquired!');
+        // accept anyway if browser not compatible?
+        setTimeout(function () {
+          if (navigator.geolocation) {
+            console.log('Geolocation retrying...');
+            navigator.geolocation.getCurrentPosition(onPositionAcquired);
+          }
+        }, 2000);
       }
-    );
+    });
   }
 ]);
 
