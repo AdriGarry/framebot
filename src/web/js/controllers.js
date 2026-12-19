@@ -147,7 +147,7 @@ app.controller(
       };
       logTailWebSocket.onmessage = function (event) {
         let wsData = JSON.parse(event.data);
-        if (Array.isArray($scope.log.data)) $scope.log.data.push(wsData.data);
+        if (Array.isArray($scope.log.data)) LogFormat.appendLogLine($scope.log.data, wsData.data, CONSTANTS.MAX_LOG_LINES, CONSTANTS.LOG_TRIM_MARGIN);
         $scope.$apply();
       };
       logTailWebSocket.onclose = function () {

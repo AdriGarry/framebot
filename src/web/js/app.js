@@ -3,6 +3,8 @@ let app = angular.module('odiUI', ['ngMaterial', 'mdPickers' /*'pr.longpress'*/]
 
 app.constant('CONSTANTS', {
   URL_ODI: 'https://odi.adrigarry.com',
+  MAX_LOG_LINES: 1000, // lines kept in the UI log while tailing
+  LOG_TRIM_MARGIN: 200, // the log may grow to MAX_LOG_LINES + this margin before being trimmed to MAX_LOG_LINES (batch trimming)
   DATE_REGEX: new RegExp('\\d{2}/\\d{2}[ _]', 'g'),
   MILLISEC_REGEX: new RegExp(',\\d{3} \\|', 'g'),
   LOG_LEVEL_REGEX: new RegExp('\\| [a-zA-Z]+ *\\|', 'g'),

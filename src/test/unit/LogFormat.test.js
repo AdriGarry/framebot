@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const { escapeHtml, formatLogLine } = require('./../../web/js/logFormat');
+const { escapeHtml, formatLogLine, appendLogLine } = require('./../../web/js/logFormat');
 
 // Same values as CONSTANTS in src/web/js/app.js
 const constants = {
@@ -59,6 +59,64 @@ describe('LogFormat', function () {
     it('builds a link on a geolocation', function () {
       const out = formatLogLine('[lat:1.5|lon:2.5]', true, constants);
       assert.ok(out.includes('https://www.google.com/maps/?q=1.5,2.5'));
+    });
+  });
+  describe('appendLogLine', function () {
+    it('appends a line while under the limit', function () {
+      const lines = ['a', 'b'];
+      appendLogLine(lines, 'c', 5);
+      assert.deepStrictEqual(lines, ['a', 'b', 'c']);
+    });
+
+    it('drops the oldest lines when the limit is exceeded', function () {
+      const lines = ['a', 'b', 'c'];
+      appendLogLine(lines, 'd', 3);
+      assert.deepStrictEqual(lines, ['b', 'c', 'd']);
+    });
+
+    it('never grows past the limit over many appends', function () {
+      const lines = [];
+      for (let i = 0; i < 10000; i++) appendLogLine(lines, 'line ' + i, 1000);
+      assert.strictEqual(lines.length, 1000);
+      assert.strictEqual(lines[999], 'line 9999');
+    });
+
+    it('trims an already oversized array', function () {
+      const lines = ['a', 'b', 'c', 'd', 'e'];
+      appendLogLine(lines, 'f', 2);
+      assert.deepStrictEqual(lines, ['e', 'f']);
+    });
+
+    it('lets the array grow up to maxLines + margin without trimming', function () {
+      const lines = [];
+      for (const l of ['a', 'b', 'c', 'd', 'e']) appendLogLine(lines, l, 3, 2);
+      assert.deepStrictEqual(lines, ['a', 'b', 'c', 'd', 'e']);
+    });
+
+    it('trims down to maxLines once maxLines + margin is exceeded', function () {
+      const lines = ['a', 'b', 'c', 'd', 'e'];
+      appendLogLine(lines, 'f', 3, 2);
+      assert.deepStrictEqual(lines, ['d', 'e', 'f']);
+    });
+
+    it('trims only once per margin (batch trimming) and stays within the bounds', function () {
+      const lines = [];
+      let trims = 0;
+      let previousLength = 0;
+      for (let i = 0; i < 1000; i++) {
+        appendLogLine(lines, 'line ' + i, 100, 20);
+        if (lines.length < previousLength) trims++;
+        previousLength = lines.length;
+        assert.ok(lines.length <= 120);
+      }
+      assert.ok(lines.length >= 100);
+      assert.strictEqual(lines[lines.length - 1], 'line 999');
+      assert.strictEqual(trims, 42); // first trim at the 121st line, then one every 21 appends: floor((999 - 120) / 21) + 1
+    });
+
+    it('mutates and returns the same array (bound to the UI)', function () {
+      const lines = ['a'];
+      assert.strictEqual(appendLogLine(lines, 'b', 5), lines);
     });
   });
 });

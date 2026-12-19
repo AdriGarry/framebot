@@ -30,7 +30,15 @@
     return logLine;
   }
 
-  const LogFormat = { escapeHtml, formatLogLine };
+  /** Append a line to the displayed log array (in place). Once it exceeds maxLines + margin, trim it down to the last maxLines:
+      trimming by batch avoids rewriting every displayed row at each new line **/
+  function appendLogLine(lines, line, maxLines, margin = 0) {
+    lines.push(line);
+    if (lines.length > maxLines + margin) lines.splice(0, lines.length - maxLines);
+    return lines;
+  }
+
+  const LogFormat = { escapeHtml, formatLogLine, appendLogLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = LogFormat;
   else root.LogFormat = LogFormat;
 })(this);

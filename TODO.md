@@ -15,7 +15,6 @@ Points relevés en analysant `src/web` :
 
 - [ ] **4. Remplacer les URL en dur** `https://odi.adrigarry.com` et `wss://odi.adrigarry.com/` par `location.origin` / `location.host`. Elles sont dans `CONSTANTS`, mais aussi dans `components.js`, `services.js` (`/audio`) et `controllers.js` (`/errors`) : l'UI ne marche aujourd'hui que sur ce domaine et ignore le bot courant (`tok`).
 - [ ] **8. Corriger la reconnexion du websocket de logs** (`controllers.js`) : `onclose` relance une connexion après 10 s même après `closeLogTailWebSocket` (impossible d'arrêter le tail), et chaque `requireGrantAccess` réussi rouvre une socket sans fermer la précédente.
-- [ ] **9. Borner `log.data`** : le tail le fait grossir sans limite (fuite mémoire).
 - [ ] **11. Fiabiliser le rafraîchissement du dashboard** : le polling est déclenché par le scroll et un `$timeout` récursif, et le seuil `failedRefreshs >= 2` est annulé par un `connexionLost = true` inconditionnel.
 - [ ] **12. Revoir l'authentification** : le mot de passe est envoyé dans l'en-tête `pwd` et le paramètre de grant est lu dans l'URL (`?param`), donc conservé dans l'historique et les logs. Supprimer aussi l'en-tête client `Access-Control-Allow-Origin` (inutile, c'est un en-tête de réponse). Voir aussi la position GPS envoyée à chaque requête et Google Analytics chargé en dur dans `index.html`.
 - [ ] **13. Nettoyer le code mort** : `Tile.js` et `models.js` en partie inutilisés, commentaire `pr.longpress`, `IP_REGEX_2` jamais utilisée (et invalide : tirets typographiques `–`, `b`/`d` à la place de `\b`/`\d`).
