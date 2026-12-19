@@ -9,17 +9,10 @@ Liste des modifications proposées sur le projet et pas encore traitées.
 
 - [ ] **1. Tester `Logger.js` (44 % de couverture) et des services sans matériel**, comme `time`, `timer` et `mood`. Ces services lisent `Core` et s'abonnent à leur sujet de flux au chargement : dans les tests, il faut remplacer `Core` (voir `src/test/unit/resources/coreStub.js`), créer les sujets avec `Observers.init`, puis recharger le service avec `delete require.cache[...]`. Remplacer aussi `Scheduler`, `setInterval` et la date pour éviter les vrais délais. Pas testés non plus : `Core.js` et `ModuleLoader.js`.
 
-## Dépôt et outillage
-
-- [ ] **2. Reconstruire l'environnement local** :
-  - `sudo rm -rf coverage` : `coverage/tmp` appartient à `root`, ce qui fait échouer `npm run coverage` ;
-  - `npm run clean` puis `npm i`, parce que les liens de `node_modules/.bin` étaient cassés.
-
 ## UI
 
 Points relevés en analysant `src/web` :
 
-- [ ] **3. Corriger la faille XSS des logs** : `formatLog` produit du HTML à partir de lignes de log, puis `toHtml` (`trustAsHtml`) l'injecte tel quel. Les logs contiennent des messages venant de l'extérieur (TTS, voicemail, requêtes inconnues) : échapper la ligne avant d'y ajouter les liens IP et géolocalisation. Vérifier aussi le filtre `markdown` (source `/about`, plus fiable).
 - [ ] **4. Remplacer les URL en dur** `https://odi.adrigarry.com` et `wss://odi.adrigarry.com/` par `location.origin` / `location.host`. Elles sont dans `CONSTANTS`, mais aussi dans `components.js`, `services.js` (`/audio`) et `controllers.js` (`/errors`) : l'UI ne marche aujourd'hui que sur ce domaine et ignore le bot courant (`tok`).
 - [ ] **6. Corriger le retry de géolocalisation** (`services.js`) : `getCurrentPosition(maPosition)` référence une fonction inexistante (`ReferenceError`), et un refus bloque l'écran d'accueil.
 - [ ] **8. Corriger la reconnexion du websocket de logs** (`controllers.js`) : `onclose` relance une connexion après 10 s même après `closeLogTailWebSocket` (impossible d'arrêter le tail), et chaque `requireGrantAccess` réussi rouvre une socket sans fermer la précédente.

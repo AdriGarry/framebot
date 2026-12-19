@@ -28,7 +28,6 @@
       "Read(**/.env.*)",
       "Read(**/*.pem)",
       "Read(**/*.key)",
-      "Read(**/node_modules/**)",
       "Read(**/dist/**)",
       "Read(**/backend/assets/documents/**)",
       "Read(**/backend/data/documents/**)"

@@ -33,25 +33,10 @@ app.directive('scroll', function ($window) {
   };
 });
 
-/** Filter to format logs (link on ip address, & on geolocation) **/
+/** Filter to format logs (escaped HTML, link on ip address, & on geolocation): see logFormat.js **/
 app.filter('formatLog', function (CONSTANTS) {
-  function buildGeolocationUrlService(lat = '', lng = '') {
-    return `https://www.google.com/maps/?q=${lat},${lng}`;
-  }
   return function (logLine, fullLog) {
-    if (!fullLog) {
-      logLine = logLine.replace(CONSTANTS.DATE_REGEX, '');
-      logLine = logLine.replace(CONSTANTS.MILLISEC_REGEX, ' |');
-      logLine = logLine.replace(CONSTANTS.LOG_LEVEL_REGEX, '|');
-      logLine = logLine.replace(CONSTANTS.FILE_REGEX, '|');
-    }
-    logLine = logLine.replace(CONSTANTS.IP_REGEX, function (match, ip) {
-      return '[<a href="' + CONSTANTS.IP_LOCATION_SERVICE_URL + ip + '" title="Localize IP" target="_blank">' + ip + '</a>_';
-    });
-    logLine = logLine.replace(CONSTANTS.GEOLOCATION_REGEX, function (match, lat, lng) {
-      return '<a href="' + buildGeolocationUrlService(lat, lng) + '" title="Geolocation" target="_blank">' + match.slice(0, -1) + '</a>]';
-    });
-    return logLine;
+    return LogFormat.formatLogLine(logLine, fullLog, CONSTANTS);
   };
 });
 
